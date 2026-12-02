@@ -7,211 +7,153 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Página de granos con la piel de rionegro.com.ar: Fira Sans, rojo de marca, encabezado con volanta roja y filete rojo, pestañas subrayadas, tarjetas con borde fino y esquinas de 4 px. Fondo blanco para convivir dentro de la página. */
+  /* Encabezado de rionegro.com.ar (volanta roja, título, filete rojo) + estructura del tablero de #diagramación (tarjetas con borde suave, fila de datos con divisores, tabla limpia, tooltip). Sin adornos: el color solo marca suba/baja y la serie. */
   :root {
-    --ink: #222; --ink-2: #4a4a4a; --ink-3: #757575; --ink-4: #b5b5b5;
-    --line: #e3e3e3; --line-2: #eeeeee; --soft: #f6f6f6;
-    --muted-bar: #e2e2e2;
-    --brand: #cc2c20;
-    --up: #2e8540; --up-bar: #3c9a4e; --up-soft: #e8f4ea;
-    --down: #cc2c20; --down-bar: #d9453a; --down-soft: #fbeceb;
+    --ink: #222; --ink-2: #4a4a4a; --ink-3: #767676; --ink-4: #b8b8b8;
+    --line: #e4e4e4; --line-2: #efefef; --soft: #f7f7f7;
+    --brand: #cc2c20; --up: #2e8540; --down: #cc2c20;
     --sans: "Fira Sans", Arial, sans-serif;
-    --cond: "Fira Sans Condensed", "Fira Sans", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #fff; color: var(--ink); }
-  body { font-family: var(--sans); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
-  .page { padding: 0; }
-  .frame { max-width: 1180px; margin: 0 auto; }
+  body { font-family: var(--sans); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1180px; margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums; }
 
-  header.hd { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 4px 0 16px; border-bottom: 2px solid var(--brand); }
-  .eyebrow { display: inline-block; background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 4px 9px; border-radius: 3px; }
-  .eyebrow i { display: none; }
+  /* encabezado (sitio) */
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 4px 0 16px; border-bottom: 2px solid var(--brand); }
+  .volanta { display: inline-block; background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 4px 9px; border-radius: 3px; }
   h1 { margin: 10px 0 0; font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
-  .sub { margin: 6px 0 0; color: var(--ink-2); font-size: 16px; }
+  .bajada { margin: 6px 0 0; color: var(--ink-2); font-size: 16px; }
   .meta { font-size: 13.5px; color: var(--ink-3); text-align: right; line-height: 1.6; }
-  .meta b { color: var(--ink); font-weight: 700; }
+  .meta b { color: var(--ink); font-weight: 600; }
 
-  .topbar { padding: 18px 0 0; }
-  .seg { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-  .seg::-webkit-scrollbar { display: none; }
-  .seg button { font: 600 16px var(--sans); color: var(--ink-3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 18px 11px; cursor: pointer; white-space: nowrap; }
-  .seg button:hover { color: var(--ink); }
-  .seg button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--brand); }
-  .seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  /* pestañas (sitio) */
+  .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 18px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { font: 600 16px var(--sans); color: var(--ink-3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 18px 11px; cursor: pointer; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--brand); }
+  .tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 
+  /* tarjetas (tablero) */
   .content { padding: 20px 0 8px; display: grid; gap: 16px; }
-  .row { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .card { border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 20px 22px; min-width: 0; position: relative; }
-  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
-  .card h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
-  .card .hint { font-size: 14px; color: var(--ink-3); margin: 3px 0 0; }
-  .big { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .big strong { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .big span { color: var(--ink-3); font-size: 15px; }
-  .badge { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 3px; font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--soft); color: var(--ink-2); }
-  .badge.good { background: var(--up-soft); color: var(--up); }
-  .badge.bad { background: var(--down-soft); color: var(--down); }
-  .badge svg { width: 11px; height: 11px; }
+  .row { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 20px 22px; min-width: 0; }
+  .card h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .card .hint { font-size: 14px; color: var(--ink-3); margin: 2px 0 0; }
 
-  /* indicadores */
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .kpi { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px; }
-  .kpi:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .kpi:first-child .lab, .kpi:first-child .sub, .kpi:first-child .val small { color: #bdbdbd; }
-  .kpi:first-child .minibars span { background: #4a4a4a; }
-  .kpi:first-child .minibars span.on { background: #fff; }
-  .kpi:first-child .badge.bad { background: var(--brand); color: #fff; }
-  .kpi:first-child .badge.good { background: var(--up); color: #fff; }
-  .kpi .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .kpi .lab { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 0; }
-  .kpi .val { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .kpi .val small { font-size: 14px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 3px; }
-  .kpi .sub { font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 26px; }
-  .minibars { display: flex; align-items: flex-end; gap: 3px; height: 28px; margin-top: auto; }
-  .minibars span { flex: 1 1 0; min-width: 2px; max-width: 8px; border-radius: 1px; background: var(--muted-bar); }
-  .minibars span.on { background: var(--mb, var(--ink)); }
+  /* resumen: precio + fila de datos con divisores */
+  .resumen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr); gap: 20px 32px; align-items: end; }
+  .precio .lab { font-size: 14px; color: var(--ink-3); margin: 0; }
+  .precio .lab b { color: var(--ink); font-weight: 600; }
+  .precio .v { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+  .precio .v strong { font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+  .precio .v span { font-size: 16px; color: var(--ink-3); }
+  .precio .var { margin: 10px 0 0; font-size: 14.5px; color: var(--ink-2); }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--ink-3); }
+  .var b { font-weight: 700; }
+  dl.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  dl.stats > div { padding: 2px 0 2px 20px; border-left: 1px solid var(--line); min-width: 0; }
+  dl.stats dt { font-size: 13.5px; color: var(--ink-3); }
+  dl.stats dd { margin: 4px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  dl.stats dd small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); margin-top: 4px; }
 
-  /* gráficos */
+  /* gráfico */
+  .chart { margin-top: 16px; }
   .chart svg { display: block; overflow: visible; }
-  .chart text { font-family: var(--sans); font-size: 12px; }
-  .chart text:not([fill]) { fill: var(--ink-3); }
-  .axis { font-variant-numeric: tabular-nums; }
-  .grid-line { stroke: var(--line-2); stroke-width: 1; }
-  .base-line { stroke: var(--line); stroke-width: 1; }
-  .zero-line { stroke: var(--ink); stroke-width: 1; }
+  .chart text { font-family: var(--sans); font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .grid-line { stroke: var(--line-2); }
+  .base-line { stroke: var(--ink-4); }
   .hit { fill: transparent; }
   .hit:focus { outline: none; }
-  .chart-box { margin-top: 14px; min-width: 0; }
-  .bars:hover .bar { opacity: .45; }
-  .bars .bar { transition: opacity .12s; }
-  .bars .bar:hover, .bars .bar:focus-within { opacity: 1; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
-  /* tabla */
-  .tscroll { overflow-x: auto; margin: 14px -22px 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  thead th { background: var(--soft); font-weight: 700; font-size: 12.5px; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); padding: 10px 12px; text-align: right; white-space: nowrap; border-top: 1px solid var(--line); border-bottom: 2px solid var(--line); }
+  /* tabla (tablero) */
+  .tscroll { overflow-x: auto; margin: 14px -22px -20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  thead th { background: var(--soft); font-weight: 600; font-size: 12.5px; color: var(--ink-3); padding: 9px 12px; text-align: right; white-space: nowrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   th:first-child, td:first-child { text-align: left; padding-left: 22px; }
   th:last-child, td:last-child { padding-right: 22px; }
-  td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--line-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
   tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover td { background: #fafafa; }
-  td .dia { color: var(--ink); }
-  td .dow { color: var(--ink-3); margin-right: 6px; text-transform: capitalize; }
-  td.p { font-weight: 700; }
-  .chg { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; font-size: 14px; min-width: 64px; }
-  .chg.good { color: var(--up); } .chg.bad { color: var(--down); } .chg.flat { color: var(--ink-3); font-weight: 500; }
-  .chg svg { width: 11px; height: 11px; }
-  .table-foot { display: flex; justify-content: center; margin-top: 12px; }
-  .btn { font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; padding: 9px 16px; cursor: pointer; }
-  .btn:hover { background: var(--ink); color: #fff; }
+  tbody tr:hover td, tbody tr.on td { background: #fafafa; }
+  td .dow { color: var(--ink-3); display: inline-block; width: 2.2em; }
+  td.p { font-weight: 600; }
 
-  #tip { position: fixed; z-index: 10; pointer-events: none; background: #222; color: #fff; font: 13px/1.45 var(--sans); padding: 8px 11px; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.18); max-width: 260px; opacity: 0; transition: opacity .12s; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: #222; color: #fff; font: 13px/1.5 var(--sans); padding: 8px 11px; border-radius: 6px; max-width: 240px; opacity: 0; transition: opacity .12s; }
   #tip.on { opacity: 1; }
-  #tip b { font-weight: 700; }
-  #tip .m { color: #cfcfcf; }
-  .gd { color: #8fd39b; } .bd { color: #ff9e96; }
+  #tip .m { color: #c8c8c8; }
 
-  .pie { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); padding-top: 10px; border-top: 1px solid var(--line); }
-  .pie b { color: var(--ink-2); font-weight: 600; }
+  footer { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); padding-top: 10px; border-top: 1px solid var(--line); }
+  footer b { color: var(--ink-2); font-weight: 600; }
   .empty { color: var(--ink-3); font-size: 14px; padding: 28px 0; text-align: center; }
 
-  @media (max-width: 1060px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 860px) { .row { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) {
+    .row { grid-template-columns: 1fr; }
+    .resumen { grid-template-columns: 1fr; }
+  }
   @media (max-width: 600px) {
     .page { padding: 0 16px; }
     h1 { font-size: 30px; }
-    .sub { font-size: 15px; }
+    .bajada { font-size: 15px; }
     .meta { text-align: left; }
-    .seg button { padding: 9px 14px 10px; font-size: 15px; }
+    .tabs button { padding: 9px 14px 10px; font-size: 15px; }
     .content { gap: 12px; }
     .card { padding: 16px; }
-    .card h2 { font-size: 19px; }
-    .kpis { gap: 10px; }
-    .kpi { padding: 14px; gap: 8px; }
-    .kpi .val { font-size: 22px; }
-    .kpi .val small { font-size: 12px; }
-    .kpi .lab { font-size: 11.5px; }
-    .big strong { font-size: 30px; }
-    .tscroll { margin: 12px -16px 0; }
+    .precio .v strong { font-size: 38px; }
+    dl.stats { grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+    dl.stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-left: 0; border-bottom: 1px solid var(--line-2); }
+    dl.stats > div:last-child { border-bottom: 0; padding-bottom: 0; }
+    dl.stats dd { margin: 0; font-size: 18px; text-align: right; }
+    dl.stats dd small { font-size: 12.5px; margin-top: 2px; }
+    .tscroll { margin: 12px -16px -16px; }
     th:first-child, td:first-child { padding-left: 16px; }
     th:last-child, td:last-child { padding-right: 16px; }
+    .hide-m { display: none; }
   }
-  @keyframes growY { from { transform: scaleY(0); } }
-  @keyframes fadeIn { from { opacity: 0; } }
   @keyframes draw { from { stroke-dashoffset: 1; } }
-  .anim-on .bar .fill { transform-box: fill-box; transform-origin: var(--o, 50% 100%); animation: growY .7s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); }
-  .anim-on .draw { stroke-dasharray: 1; animation: draw 1.1s cubic-bezier(.65,0,.35,1) both; }
-  .anim-on .area { animation: fadeIn .8s ease-out .45s both; }
-  .anim-on .late { animation: fadeIn .35s ease-out 1s both; }
-  .anim-on .vlab { animation: fadeIn .35s ease-out both; animation-delay: calc(var(--d, 0ms) + 450ms); }
-  .anim-on .minibars span { transform-origin: 50% 100%; animation: growY .6s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .anim-on * { animation: none !important; } }
+  .draw { stroke-dasharray: 1; animation: draw 1s cubic-bezier(.65,0,.35,1) both; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="frame">
-    <header class="hd">
-      <div>
-        <span class="eyebrow">Río Negro Agropecuario</span>
-        <h1>Mercado de granos</h1>
-        <p class="sub">Cotizaciones de cereales y oleaginosas en Pizarra Rosario.</p>
-      </div>
-      <div class="meta" id="meta"></div>
-    </header>
-
-    <div class="topbar">
-      <div class="seg" role="group" aria-label="Grano" id="tabs"></div>
+  <header>
+    <div>
+      <span class="volanta">Río Negro Agropecuario</span>
+      <h1>Mercado de granos</h1>
+      <p class="bajada">Cotizaciones de cereales y oleaginosas en Pizarra Rosario.</p>
     </div>
+    <div class="meta" id="meta"></div>
+  </header>
 
-    <div class="content">
-      <section class="kpis" id="kpis" aria-label="Resumen del grano"></section>
+  <div class="tabs" role="group" aria-label="Grano" id="tabs"></div>
 
+  <div class="content">
+    <section class="card resumen" id="resumen" aria-label="Último cierre"></section>
+
+    <div class="row">
       <section class="card" aria-labelledby="t-evo">
-        <div class="card-head">
-          <div>
-            <h2 id="t-evo">Evolución del precio</h2>
-            <p class="hint" id="evo-hint"></p>
-          </div>
-          <span class="legend" id="evo-legend"></span>
-        </div>
-        <div class="chart chart-box" id="ch-evo"></div>
+        <h2 id="t-evo">Evolución del precio</h2>
+        <p class="hint" id="evo-hint"></p>
+        <div class="chart" id="ch-evo"></div>
       </section>
 
-      <div class="row">
-        <section class="card" aria-labelledby="t-var">
-          <div class="card-head">
-            <div>
-              <h2 id="t-var">Variación diaria</h2>
-              <p class="hint">Cambio porcentual contra el cierre anterior</p>
-            </div>
-            <span class="legend"><span><i style="background:var(--up-bar)"></i>Sube</span><span><i style="background:var(--down-bar)"></i>Baja</span></span>
-          </div>
-          <div class="big"><strong id="var-n">0</strong><span id="var-txt"></span></div>
-          <div class="chart chart-box" id="ch-var"></div>
-        </section>
-
-        <section class="card" aria-labelledby="t-cie" style="padding-bottom: 14px">
-          <h2 id="t-cie">Cierres anteriores</h2>
-          <p class="hint">Pizarra Rosario, en pesos por tonelada</p>
-          <div class="tscroll">
-            <table>
-              <thead><tr><th>Fecha</th><th>Precio</th><th>Variación</th></tr></thead>
-              <tbody id="tabla"></tbody>
-            </table>
-          </div>
-          <div class="table-foot" id="tabla-foot"></div>
-        </section>
-      </div>
-
-      <footer class="pie"><span>Fuente: <b id="fuente"></b>.</span><span>“Diario RÍO NEGRO”</span></footer>
+      <section class="card" aria-labelledby="t-cie">
+        <h2 id="t-cie">Cierres anteriores</h2>
+        <p class="hint">En pesos por tonelada</p>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>Fecha</th><th>Precio</th><th class="hide-m">Diferencia</th><th>Variación</th></tr></thead>
+            <tbody id="tabla"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
+
+    <footer><span>Fuente: <b id="fuente"></b>.</span><span>“Diario RÍO NEGRO”</span></footer>
   </div>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -249,56 +191,34 @@
   "use strict";
   var D = JSON.parse(document.getElementById("datos").textContent);
   var NS = "http://www.w3.org/2000/svg";
-  var DSEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  var DSEM = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
   var DSEM_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  var COL = { line: "#cc2c20", ink: "#222222", ink2: "#4a4a4a", ink3: "#757575", good: "#3c9a4e", bad: "#d9453a" };
-  var ARR = {
-    up: "<svg viewBox='0 0 12 12' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 10V2M2.5 5.5 6 2l3.5 3.5'/></svg>",
-    down: "<svg viewBox='0 0 12 12' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 2v8M2.5 6.5 6 10l3.5-3.5'/></svg>"
-  };
-  var ICON = {
-    precio: "<path d='M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3.3-4.5 3.3-4.5-1.4-4.5-3.2'/>",
-    max: "<path d='M4 17 10 11l3.5 3.5L20 8'/><path d='M15 8h5v5'/>",
-    min: "<path d='M4 7l6 6 3.5-3.5L20 16'/><path d='M15 16h5v-5'/>",
-    per: "<rect x='4' y='5' width='16' height='15' rx='2.5'/><path d='M4 10h16M9 3v4M15 3v4'/>"
-  };
+  var RED = "#cc2c20", INK = "#222222", INK3 = "#767676";
 
   function fdate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function ddmm(d) { return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
-  function diaCorto(s) { var d = fdate(s); return DSEM[d.getDay()] + " " + ddmm(d); }
-  function diaLargo(s) { var d = fdate(s); return DSEM_L[d.getDay()] + " " + ddmm(d); }
+  function dl(s) { var d = fdate(s); return DSEM_L[d.getDay()] + " " + ddmm(d); }
   function peso(n) { return "$ " + Math.round(n).toLocaleString("es-AR"); }
   function miles(n) { return Math.round(n).toLocaleString("es-AR"); }
   function pct2(n) { return n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function signo(n) { return n > 0 ? "+" : n < 0 ? "−" : ""; }
+  function sg(n) { return n > 0 ? "+" : n < 0 ? "−" : ""; }
+  function cls(n) { return n > 0 ? "up" : n < 0 ? "down" : "flat"; }
+  function tri(n) { return n > 0 ? "▲ " : n < 0 ? "▼ " : ""; }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  function roundRect(x, y, w, h, r) { return { x: x, y: y, width: Math.max(0, w), height: Math.max(0, h), rx: r, ry: r }; }
-  var esMobile = function () { return innerWidth <= 600; };
-  var uid = 0;
 
-  // ---------- tooltip ----------
   var tip = document.getElementById("tip");
   function showTip(html, ev) {
     tip.innerHTML = html; tip.classList.add("on");
     var r = tip.getBoundingClientRect(), x, y;
     if (ev.type === "focus") { var b = ev.target.getBoundingClientRect(); x = b.left; y = b.bottom + 8; }
     else { x = ev.clientX + 14; y = ev.clientY + 14; }
-    if (x + r.width > innerWidth - 8) x = Math.max(8, innerWidth - r.width - 8);
+    if (x + r.width > innerWidth - 8) x = Math.max(8, ev.clientX - r.width - 14);
     if (y + r.height > innerHeight - 8) y = Math.max(8, y - r.height - 28);
     tip.style.left = x + "px"; tip.style.top = y + "px";
   }
   function hideTip() { tip.classList.remove("on"); }
-  function bindTip(node, html, on, off) {
-    node.addEventListener("mousemove", function (e) { showTip(html, e); });
-    node.addEventListener("mouseenter", function () { if (on) on(); });
-    node.addEventListener("mouseleave", function () { hideTip(); if (off) off(); });
-    node.addEventListener("focus", function (e) { showTip(html, e); if (on) on(); });
-    node.addEventListener("blur", function () { hideTip(); if (off) off(); });
-    node.addEventListener("click", function (e) { showTip(html, e); if (on) on(); });
-  }
 
-  // ---------- datos del grano ----------
-  var actual = (location.hash || "").slice(1);
+  var actual = location.hash.slice(1);
   if (!D.granos.some(function (g) { return g.id === actual; })) actual = D.granos[0].id;
   function grano() { return D.granos.filter(function (g) { return g.id === actual; })[0]; }
   function serie(g) {
@@ -307,79 +227,45 @@
       return { fecha: c.fecha, precio: c.precio, dif: p === null ? null : c.precio - p, var_: p === null ? null : (c.precio - p) / p * 100 };
     });
   }
-  function tipCierre(c) {
-    var v = c.var_ === null ? "<span class='m'>Sin cierre anterior para comparar</span>" :
-      "<span class='" + (c.var_ > 0 ? "gd" : c.var_ < 0 ? "bd" : "m") + "'>" + signo(c.var_) + pct2(Math.abs(c.var_)) + "% · " + signo(c.dif) + peso(Math.abs(c.dif)) + "</span>";
-    return "<b>" + diaLargo(c.fecha) + "</b><br>" + peso(c.precio) + " / tn<br>" + v;
-  }
 
-  // ---------- barra ----------
   var tabs = document.getElementById("tabs");
   tabs.innerHTML = D.granos.map(function (g) { return "<button type='button' data-id='" + g.id + "'>" + g.nombre + "</button>"; }).join("");
   tabs.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     actual = b.getAttribute("data-id");
     history.replaceState(null, "", "#" + actual);
-    renderAll(); armarAnim();
+    renderAll();
   });
   document.getElementById("fuente").textContent = D.fuente;
+
   function renderMeta(s) {
-    var u = s.length ? s[s.length - 1].fecha : D.actualizado;
-    var du = fdate(u);
-    document.getElementById("meta").innerHTML =
-      "Fuente: <b>" + D.fuente + "</b><br>Última actualización: <b>" + ddmm(du) + "/" + du.getFullYear() + "</b>";
+    var d = fdate(s.length ? s[s.length - 1].fecha : D.actualizado);
+    document.getElementById("meta").innerHTML = "Fuente: <b>" + D.fuente + "</b><br>Última actualización: <b>" + ddmm(d) + "/" + d.getFullYear() + "</b>";
     tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-id") === actual ? "true" : "false"); });
   }
 
-  // ---------- indicadores ----------
-  function icon() { return ""; }
-  function iconOld(name, bg) {
-    return "<span class='ico' style='background:" + bg + "'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + ICON[name] + "</svg></span>";
-  }
-  function minibars(s, marcar, color) {
+  function renderResumen(g, s) {
+    var box = document.getElementById("resumen");
+    if (!s.length) { box.innerHTML = "<div class='empty' style='grid-column:1/-1'>Todavía no hay cotizaciones de " + g.nombre.toLowerCase() + " cargadas.</div>"; return; }
+    var u = s[s.length - 1], p = s.length > 1 ? s[s.length - 2] : null;
     var vals = s.map(function (c) { return c.precio; });
-    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = mx - mn || 1;
-    return "<div class='minibars' style='--mb:" + color + "' aria-hidden='true'>" + s.map(function (c, i) {
-      return "<span class='" + (marcar(c, i) ? "on" : "") + "' style='height:" + (18 + (c.precio - mn) / rg * 82) + "%;--d:" + (i * 35) + "ms'></span>";
-    }).join("") + "</div>";
-  }
-  function renderKpis(g, s) {
-    var box = document.getElementById("kpis");
-    if (!s.length) {
-      box.innerHTML = ["Pizarra Rosario", "Máximo del período", "Mínimo del período", "Variación del período"].map(function (l) {
-        return "<div class='card kpi'><div class='top'><p class='lab'>" + l + "</p></div><div class='val' style='color:var(--ink-4)'>—</div><div class='sub'>Sin cierres cargados</div></div>";
-      }).join("");
-      return;
-    }
-    var u = s[s.length - 1], vals = s.map(function (c) { return c.precio; });
     var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
-    var dMax = s.filter(function (c) { return c.precio === mx; }), dMin = s.filter(function (c) { return c.precio === mn; });
-    var desde = s[0], varP = (u.precio - desde.precio) / desde.precio * 100;
-    var cls = function (n) { return n > 0 ? "good" : n < 0 ? "bad" : ""; };
-    var ar = function (n) { return n > 0 ? ARR.up : n < 0 ? ARR.down : ""; };
-    var lista = function (arr) { return arr.map(function (c) { return diaCorto(c.fecha); }).join(" · "); };
-    var items = [
-      { lab: "Pizarra Rosario", ic: "", val: "$ " + miles(u.precio) + "<small>/ tn</small>",
-        sub: u.var_ === null ? "<span>" + diaCorto(u.fecha) + "</span>" : "<span class='badge " + cls(u.var_) + "'>" + ar(u.var_) + signo(u.var_) + pct2(Math.abs(u.var_)) + "%</span><span>en el día</span>",
-        mb: minibars(s, function (c, i) { return i === s.length - 1; }, "#fff") },
-      { lab: "Máximo del período", ic: icon("max", COL.good), val: "$ " + miles(mx) + "<small>/ tn</small>",
-        sub: "<span>" + lista(dMax) + "</span>", mb: minibars(s, function (c) { return c.precio === mx; }, COL.good) },
-      { lab: "Mínimo del período", ic: icon("min", COL.bad), val: "$ " + miles(mn) + "<small>/ tn</small>",
-        sub: "<span>" + lista(dMin) + "</span>", mb: minibars(s, function (c) { return c.precio === mn; }, COL.bad) },
-      { lab: "Variación del período", ic: icon("per", COL.line), val: signo(varP) + pct2(Math.abs(varP)) + "<small>%</small>",
-        sub: "<span>" + signo(u.precio - desde.precio) + peso(Math.abs(u.precio - desde.precio)) + " desde el " + ddmm(fdate(desde.fecha)) + "</span>",
-        mb: minibars(s, function (c, i) { return i === 0 || i === s.length - 1; }, COL.ink) }
-    ];
-    box.innerHTML = items.map(function (k) {
-      return "<div class='card kpi'><div class='top'><p class='lab'>" + k.lab + "</p>" + k.ic + "</div><div class='val'>" + k.val + "</div><div class='sub'>" + k.sub + "</div>" + k.mb + "</div>";
-    }).join("");
+    var fechas = function (v) { return s.filter(function (c) { return c.precio === v; }).map(function (c) { return ddmm(fdate(c.fecha)); }); };
+    var y = function (arr) { return arr.length > 1 ? arr.slice(0, -1).join(", ") + " y " + arr[arr.length - 1] : arr[0]; };
+    var vp = (u.precio - s[0].precio) / s[0].precio * 100;
+    var linea = !p ? "" : u.dif === 0 ? "<p class='var flat'>Sin cambios respecto del " + dl(p.fecha) + "</p>" :
+      "<p class='var'><b class='" + cls(u.dif) + "'>" + tri(u.dif) + pct2(Math.abs(u.var_)) + "%</b> · " + peso(Math.abs(u.dif)) + (u.dif > 0 ? " más" : " menos") + " que el " + dl(p.fecha) + "</p>";
+    box.innerHTML =
+      "<div class='precio'><p class='lab'><b>" + g.nombre + "</b> · Pizarra Rosario, " + dl(u.fecha) + "</p>" +
+      "<div class='v num'><strong>" + peso(u.precio) + "</strong><span>/ tn</span></div>" + linea + "</div>" +
+      "<dl class='stats num'>" +
+        "<div><dt>Máximo del período</dt><dd>" + peso(mx) + "<small>" + y(fechas(mx)) + "</small></dd></div>" +
+        "<div><dt>Mínimo del período</dt><dd>" + peso(mn) + "<small>" + y(fechas(mn)) + "</small></dd></div>" +
+        "<div><dt>Variación del período</dt><dd class='" + cls(vp) + "'>" + sg(vp) + pct2(Math.abs(vp)) + "%<small>desde el " + ddmm(fdate(s[0].fecha)) + " (" + s.length + " cierres)</small></dd></div>" +
+      "</dl>";
   }
 
-  // ---------- curva de precio ----------
-  function niceStep(r) {
-    var e = Math.pow(10, Math.floor(Math.log10(r))), n = r / e;
-    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * e;
-  }
+  function niceStep(r) { var e = Math.pow(10, Math.floor(Math.log10(r))), n = r / e; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * e; }
   function monotonePath(pts) {
     var n = pts.length; if (n < 2) return "";
     var dx = [], ms = [], t = [], i;
@@ -398,158 +284,76 @@
     }
     return d;
   }
-  function pillBox(x, y, txt, W, below) {
-    var w = txt.length * 6.6 + 18, px = Math.max(0, Math.min(W - w, x - w / 2));
-    return { x: px, y: below ? y + 12 : Math.max(0, y - 32), w: w };
-  }
-  function pillar(svg, x, y, txt, dark, W, below) {
-    var b = pillBox(x, y, txt, W, below), w = b.w, px = b.x, py = b.y;
-    var g = el("g", { "class": "late", "pointer-events": "none" }, svg);
-    el("rect", Object.assign(roundRect(px, py, w, 21, 3), { fill: dark ? COL.ink : "#fff", stroke: dark ? COL.ink : "#cfcfcf" }), g);
-    el("text", { x: px + w / 2, y: py + 14.5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: dark ? "#fff" : COL.ink }, g).textContent = txt;
-  }
-  function renderEvo(g, s, m) {
+
+  function renderEvo(g, s) {
     var box = document.getElementById("ch-evo"); box.innerHTML = "";
-    document.getElementById("evo-legend").innerHTML = "";
-    if (s.length < 2) {
-      document.getElementById("evo-hint").textContent = "";
-      box.innerHTML = "<div class='empty'>Todavía no hay cierres de " + g.nombre.toLowerCase() + " para graficar.</div>"; return;
-    }
-    document.getElementById("evo-hint").textContent = "Últimos " + s.length + " cierres, del " + ddmm(fdate(s[0].fecha)) + " al " + ddmm(fdate(s[s.length - 1].fecha));
-    document.getElementById("evo-legend").innerHTML = "<span><i style='background:" + COL.line + "'></i>Precio en pesos por tonelada</span>";
-    var vals = s.map(function (c) { return c.precio; });
-    var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
-    var step = niceStep(Math.max(1, (mx - mn)) / 4);
-    var y0 = Math.floor(mn / step) * step - (mn % step === 0 ? step : 0), y1 = Math.ceil(mx / step) * step + step;
-    var W = Math.max(260, box.clientWidth || 600), H = m ? 230 : 300, L = m ? 34 : 64, R = m ? 8 : 14, T = 40, B = 26;
+    var hint = document.getElementById("evo-hint");
+    if (s.length < 2) { hint.textContent = ""; box.innerHTML = "<div class='empty'>Sin cierres para graficar.</div>"; return; }
+    hint.textContent = "Últimos " + s.length + " cierres, en pesos por tonelada";
+    var m = innerWidth <= 600;
+    var vals = s.map(function (c) { return c.precio; }), mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+    var step = niceStep(Math.max(1, mx - mn) / 4);
+    var y0 = Math.floor(mn / step) * step, y1 = Math.ceil(mx / step) * step;
+    if (y0 === mn) y0 -= step; if (y1 === mx) y1 += step;
+    var lado = innerWidth > 960, tc = document.getElementById("t-cie").parentNode;
+    var W = Math.max(260, box.clientWidth || 600), H = m ? 240 : lado ? Math.max(330, tc.offsetHeight - 112) : 320, L = m ? 52 : 62, R = m ? 70 : 84, T = 14, B = 26;
     var ph = H - T - B, pw = W - L - R;
-    var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Evolución del precio de " + g.nombre + " en los últimos " + s.length + " cierres" }, box);
-    var gid = "c" + (++uid), lg = el("linearGradient", { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, el("defs", {}, svg));
-    el("stop", { offset: "0", "stop-color": COL.line, "stop-opacity": ".22" }, lg);
-    el("stop", { offset: "1", "stop-color": COL.line, "stop-opacity": "0" }, lg);
+    var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Evolución del precio de " + g.nombre }, box);
     var yOf = function (v) { return T + ph - ph * (v - y0) / (y1 - y0); };
-    var xOf = function (k) { return L + (s.length === 1 ? pw / 2 : k / (s.length - 1) * pw); };
+    var xOf = function (k) { return L + k / (s.length - 1) * pw; };
     for (var v = y0; v <= y1 + 1e-6; v += step) {
-      var y = yOf(v);
-      el("line", { x1: L, x2: W - R, y1: y, y2: y, "class": v === y0 ? "base-line" : "grid-line" }, svg);
-      el("text", { x: L - 8, y: y + 3.5, "text-anchor": "end", "class": "axis" }, svg).textContent = m ? Math.round(v / 1000) + "k" : miles(v);
+      var yy = yOf(v);
+      el("line", { x1: L, x2: L + pw, y1: yy, y2: yy, "class": v === y0 ? "base-line" : "grid-line" }, svg);
+      el("text", { x: L - 8, y: yy + 4, "text-anchor": "end" }, svg).textContent = miles(v);
     }
     var pts = s.map(function (c, k) { return [xOf(k), yOf(c.precio)]; });
-    var line = monotonePath(pts), last = pts[pts.length - 1];
-    el("path", { d: line + "L" + last[0] + "," + (T + ph) + "L" + pts[0][0] + "," + (T + ph) + "Z", fill: "url(#" + gid + ")", "class": "area" }, svg);
-    el("path", { d: line, pathLength: 1, "class": "draw", fill: "none", stroke: COL.line, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-    var cada = Math.ceil(s.length / Math.max(2, Math.floor(pw / 46)));
+    el("path", { d: monotonePath(pts), pathLength: 1, "class": "draw", fill: "none", stroke: RED, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    var cada = Math.ceil(s.length / Math.max(2, Math.floor(pw / 48)));
     s.forEach(function (c, k) {
-      if ((s.length - 1 - k) % cada === 0) el("text", { x: xOf(k), y: H - 6, "text-anchor": "middle", fill: k === s.length - 1 ? COL.ink : COL.ink3, "font-weight": k === s.length - 1 ? 600 : 400 }, svg).textContent = ddmm(fdate(c.fecha));
-      if (!m || k === s.length - 1) el("circle", { cx: pts[k][0], cy: pts[k][1], r: k === s.length - 1 ? 4.5 : 2.6, fill: "#fff", stroke: COL.line, "stroke-width": k === s.length - 1 ? 2.2 : 1.6, "class": "late" }, svg);
+      if ((s.length - 1 - k) % cada === 0) el("text", { x: xOf(k), y: H - 6, "text-anchor": "middle", fill: k === s.length - 1 ? INK : INK3 }, svg).textContent = ddmm(fdate(c.fecha));
     });
-    // máximo (si no es el último) y último cierre
-    var iMax = vals.lastIndexOf(mx), iU = s.length - 1, txtU = peso(vals[iU]), abajo = false;
-    if (iMax !== iU) {
-      var txtM = "Máx. " + (m ? Math.round(mx / 1000) + "k" : peso(mx));
-      var a = pillBox(pts[iMax][0], pts[iMax][1], txtM, W), b = pillBox(last[0], last[1], txtU, W);
-      abajo = a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && Math.abs(a.y - b.y) < 24;
-      el("line", { x1: pts[iMax][0], x2: pts[iMax][0], y1: pts[iMax][1], y2: T + ph, stroke: COL.line, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: .5, "class": "late" }, svg);
-      pillar(svg, pts[iMax][0], pts[iMax][1], txtM, false, W);
-    }
-    pillar(svg, last[0], last[1], txtU, true, W, abajo);
+    // rótulo directo del último cierre
+    var u = pts[pts.length - 1];
+    el("circle", { cx: u[0], cy: u[1], r: 4, fill: RED }, svg);
+    el("text", { x: u[0] + 9, y: u[1] + 4, fill: INK, "font-weight": 700, "font-size": 13 }, svg).textContent = miles(vals[vals.length - 1]);
     // cursor
-    var guide = el("line", { x1: 0, x2: 0, y1: T, y2: T + ph, stroke: "#9e9e9e", "stroke-width": 1, opacity: 0 }, svg);
-    var dot = el("circle", { r: 4.5, fill: COL.line, stroke: "#fff", "stroke-width": 2, opacity: 0 }, svg);
-    var paso = s.length > 1 ? pw / (s.length - 1) : pw;
+    var guide = el("line", { y1: T, y2: T + ph, stroke: "#9a9a9a", "stroke-width": 1, opacity: 0 }, svg);
+    var dot = el("circle", { r: 4, fill: "#fff", stroke: RED, "stroke-width": 2, opacity: 0 }, svg);
+    var paso = pw / (s.length - 1), filas = document.querySelectorAll("#tabla tr");
     s.forEach(function (c, k) {
       var hit = el("rect", { x: xOf(k) - paso / 2, y: 0, width: paso, height: T + ph, "class": "hit", tabindex: 0 }, svg);
-      bindTip(hit, tipCierre(c),
-        function () { guide.setAttribute("x1", xOf(k)); guide.setAttribute("x2", xOf(k)); guide.setAttribute("opacity", 1); dot.setAttribute("cx", pts[k][0]); dot.setAttribute("cy", pts[k][1]); dot.setAttribute("opacity", 1); },
-        function () { guide.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); });
+      var html = "<b>" + dl(c.fecha) + "</b><br>" + peso(c.precio) + " / tn" + (c.var_ === null ? "" : "<br><span class='m'>" + sg(c.var_) + pct2(Math.abs(c.var_)) + "% vs. cierre anterior</span>");
+      var fila = filas[s.length - 1 - k];
+      var on = function (e) { guide.setAttribute("x1", xOf(k)); guide.setAttribute("x2", xOf(k)); guide.setAttribute("opacity", 1); dot.setAttribute("cx", pts[k][0]); dot.setAttribute("cy", pts[k][1]); dot.setAttribute("opacity", 1); if (fila) fila.classList.add("on"); showTip(html, e); };
+      var off = function () { guide.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); if (fila) fila.classList.remove("on"); hideTip(); };
+      hit.addEventListener("mousemove", on); hit.addEventListener("focus", on); hit.addEventListener("click", on);
+      hit.addEventListener("mouseleave", off); hit.addEventListener("blur", off);
     });
   }
 
-  // ---------- variación diaria (barras divergentes) ----------
-  function renderVar(g, s, m) {
-    var box = document.getElementById("ch-var"); box.innerHTML = "";
-    var c = s.filter(function (x) { return x.var_ !== null; });
-    var sube = c.filter(function (x) { return x.var_ > 0; }).length, baja = c.filter(function (x) { return x.var_ < 0; }).length;
-    document.getElementById("var-n").textContent = c.length ? sube + " de " + c.length : "—";
-    document.getElementById("var-txt").textContent = c.length ? "ruedas en alza · " + baja + " en baja" : "";
-    if (!c.length) { box.innerHTML = "<div class='empty'>Sin variaciones para mostrar.</div>"; return; }
-    var W = Math.max(240, box.clientWidth || 300), H = m ? 200 : 224, L = m ? 30 : 38, R = 0, T = 22, B = 24;
-    var ph = H - T - B, pw = W - L - R;
-    var mxA = Math.max.apply(null, c.map(function (x) { return Math.abs(x.var_); })) || 1;
-    var lim = Math.max(0.5, Math.ceil(mxA * 2) / 2);
-    var svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Variación diaria del precio de " + g.nombre }, box);
-    var yOf = function (v) { return T + ph / 2 - (ph / 2) * v / lim; };
-    [-lim, -lim / 2, 0, lim / 2, lim].forEach(function (v) {
-      var y = yOf(v);
-      el("line", { x1: L, x2: W - R, y1: y, y2: y, "class": v === 0 ? "zero-line" : "grid-line" }, svg);
-      el("text", { x: L - 8, y: y + 3.5, "text-anchor": "end", "class": "axis" }, svg).textContent = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("es-AR") + "%";
-    });
-    var n = c.length, slot = pw / n, bw = Math.max(6, Math.min(30, slot - Math.max(4, slot * .3)));
-    var cada = Math.ceil(n / Math.max(2, Math.floor(pw / 44)));
-    var g0 = el("g", { "class": "bars" }, svg);
-    c.forEach(function (x, i) {
-      var cx = L + slot * i + slot / 2, y0 = yOf(0), yv = yOf(x.var_), up = x.var_ >= 0;
-      var gg = el("g", { "class": "bar", style: "--d:" + (i * 40) + "ms;--o:" + (up ? "50% 100%" : "50% 0%") }, g0);
-      if (x.var_ === 0) {
-        el("rect", Object.assign(roundRect(cx - bw / 2, y0 - 1.5, bw, 3, 1.5), { fill: "#b4b9c2", "class": "fill" }), gg);
-      } else {
-        var h = Math.abs(y0 - yv), r = Math.min(4, bw / 2, h);
-        var x0 = cx - bw / 2, x1 = cx + bw / 2;
-        var d = up
-          ? "M" + x0 + "," + y0 + "V" + (yv + r) + "Q" + x0 + "," + yv + " " + (x0 + r) + "," + yv + "H" + (x1 - r) + "Q" + x1 + "," + yv + " " + x1 + "," + (yv + r) + "V" + y0 + "Z"
-          : "M" + x0 + "," + y0 + "V" + (yv - r) + "Q" + x0 + "," + yv + " " + (x0 + r) + "," + yv + "H" + (x1 - r) + "Q" + x1 + "," + yv + " " + x1 + "," + (yv - r) + "V" + y0 + "Z";
-        el("path", { d: d, fill: up ? COL.good : COL.bad, "class": "fill" }, gg);
-      }
-      if (slot >= 34 && x.var_ !== 0) {
-        el("text", { "class": "vlab", x: cx, y: up ? yv - 6 : yv + 13, "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, fill: up ? "#2e8540" : "#cc2c20" }, gg).textContent = signo(x.var_) + pct2(Math.abs(x.var_));
-      }
-      if ((n - 1 - i) % cada === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle", fill: i === n - 1 ? COL.ink : COL.ink3, "font-weight": i === n - 1 ? 600 : 400 }, svg).textContent = ddmm(fdate(x.fecha));
-      bindTip(el("rect", { x: L + slot * i, y: 0, width: slot, height: T + ph, "class": "hit", tabindex: 0 }, gg), tipCierre(x));
-    });
-  }
-
-  // ---------- tabla ----------
-  var verTodos = false;
-  function renderTabla(g, s) {
-    var tb = document.getElementById("tabla"), ft = document.getElementById("tabla-foot");
-    if (!s.length) { tb.innerHTML = "<tr><td colspan='3' style='text-align:center;color:var(--ink-3)'>Sin cierres cargados.</td></tr>"; ft.innerHTML = ""; return; }
-    var inv = s.slice().reverse(), lim = 6, filas = verTodos ? inv : inv.slice(0, lim);
-    tb.innerHTML = filas.map(function (c) {
-      var d = fdate(c.fecha), v;
-      if (c.var_ === null) v = "<span class='chg flat'>—</span>";
-      else if (c.var_ === 0) v = "<span class='chg flat'>0,00%</span>";
-      else v = "<span class='chg " + (c.var_ > 0 ? "good" : "bad") + "'>" + (c.var_ > 0 ? ARR.up : ARR.down) + signo(c.var_) + pct2(Math.abs(c.var_)) + "%</span>";
-      return "<tr><td><span class='dow'>" + DSEM[d.getDay()] + "</span><span class='dia'>" + ddmm(d) + "/" + d.getFullYear() + "</span></td><td class='p'>" + peso(c.precio) + "</td><td>" + v + "</td></tr>";
+  function renderTabla(s) {
+    var tb = document.getElementById("tabla");
+    if (!s.length) { tb.innerHTML = "<tr><td colspan='4' style='text-align:center;color:var(--ink-3)'>Sin cierres cargados.</td></tr>"; return; }
+    tb.innerHTML = s.slice().reverse().map(function (c) {
+      var d = fdate(c.fecha);
+      var dif = c.dif === null ? "—" : c.dif === 0 ? "0" : sg(c.dif) + miles(Math.abs(c.dif));
+      var v = c.var_ === null ? "<span class='flat'>—</span>" : "<span class='" + cls(c.var_) + "'>" + sg(c.var_) + pct2(Math.abs(c.var_)) + "%</span>";
+      return "<tr><td><span class='dow'>" + DSEM[d.getDay()] + "</span>" + ddmm(d) + "</td><td class='p'>" + peso(c.precio) + "</td><td class='hide-m " + (c.dif ? cls(c.dif) : "flat") + "'>" + dif + "</td><td>" + v + "</td></tr>";
     }).join("");
-    ft.innerHTML = inv.length > lim ? "<button type='button' class='btn' id='mas'>" + (verTodos ? "Ver menos" : "Ver los " + inv.length + " cierres") + "</button>" : "";
-    var b = document.getElementById("mas");
-    if (b) b.addEventListener("click", function () { verTodos = !verTodos; renderTabla(g, s); });
   }
 
   function renderAll() {
-    var g = grano(), s = serie(g), m = esMobile();
-    renderMeta(s); renderKpis(g, s); renderEvo(g, s, m); renderVar(g, s, m); renderTabla(g, s);
+    var g = grano(), s = serie(g);
+    renderMeta(s); renderResumen(g, s); renderTabla(s); renderEvo(g, s);
   }
-
-  // animación al entrar en pantalla
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("anim-on"); io.unobserve(e.target); } });
-  }, { threshold: 0.2 }) : null;
-  function armarAnim() {
-    document.querySelectorAll(".content .card").forEach(function (c) { c.classList.remove("anim-on"); void c.offsetWidth; if (io) io.observe(c); else c.classList.add("anim-on"); });
-  }
-
   addEventListener("hashchange", function () {
     var h = location.hash.slice(1);
-    if (h !== actual && D.granos.some(function (g) { return g.id === h; })) { actual = h; renderAll(); armarAnim(); }
+    if (h !== actual && D.granos.some(function (g) { return g.id === h; })) { actual = h; renderAll(); }
   });
-  renderAll(); armarAnim();
+  renderAll();
   addEventListener("scroll", hideTip, { passive: true });
   var rt, lastW = innerWidth;
-  addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { if (innerWidth === lastW) return; lastW = innerWidth; var g = grano(), s = serie(g), m = esMobile(); renderEvo(g, s, m); renderVar(g, s, m); }, 120);
-  });
+  addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (innerWidth === lastW) return; lastW = innerWidth; var g = grano(); renderEvo(g, serie(g)); }, 120); });
 })();
 </script>
 </body>
