@@ -7,85 +7,85 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  /* Widget de portada: marco → barra (título + actualización) → Granos | Ganado. Mismo sistema que el tablero de #diagramación. En mobile, una columna a todo el ancho. */
+  /* Widget de portada con la piel de rionegro.com.ar: Fira Sans, rojo de marca, filete rojo arriba, títulos con barra roja, pestañas subrayadas. */
   :root {
-    color-scheme: light;
-    --ground: #eef0f3; --frame: #fff; --panel: #fff; --soft: #f6f7f9;
-    --line: #e9ebef; --line-2: #f1f2f5;
-    --ink: #121418; --ink-2: #4f5561; --ink-3: #868c97; --ink-4: #b4b9c2;
-    --c-line: #257de0;
-    --good: #12873a; --good-soft: #e6f6ea; --bad: #c4383a; --bad-soft: #fdeaea;
-    --brand: #c8281e;
-    --r-frame: 22px; --r-card: 14px;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ink: #222; --ink-2: #4a4a4a; --ink-3: #757575; --ink-4: #b5b5b5;
+    --line: #e3e3e3; --line-2: #eeeeee; --soft: #f5f5f5;
+    --brand: #cc2c20;
+    --up: #2e8540; --up-soft: #e8f4ea; --down: #cc2c20; --down-soft: #fbeceb;
+    --sans: "Fira Sans", Arial, sans-serif;
+    --cond: "Fira Sans Condensed", "Fira Sans", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: transparent; color: var(--ink); }
-  body { font-family: var(--sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
-  .frame { max-width: 1180px; margin: 0 auto; background: var(--frame); border: 1px solid var(--line); border-radius: var(--r-frame); box-shadow: 0 1px 2px rgba(18,20,24,.04), 0 12px 40px rgba(18,20,24,.06); overflow: hidden; }
+  body { font-family: var(--sans); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+  .frame { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--brand); border-radius: 4px; }
 
-  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
-  .ttl { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-  .ttl i { width: 8px; height: 8px; border-radius: 2px; background: var(--brand); }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; padding: 16px 22px 14px; border-bottom: 1px solid var(--line); }
+  .ttl { margin: 0; font-family: var(--cond); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .ttl i { display: none; }
+  .pill { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; }
   .pill b { color: var(--ink); font-weight: 600; }
-  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #33a256; box-shadow: 0 0 0 3px #c4e8cd; }
+  .dot-live { display: none; }
 
-  .content { padding: 18px 22px 20px; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 18px 20px; min-width: 0; display: flex; flex-direction: column; }
+  .content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 20px 22px 18px; min-width: 0; display: flex; flex-direction: column; }
+  .card + .card { border-left: 1px solid var(--line); }
   .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
-  .card h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-  .card .hint { font-size: 12.5px; color: var(--ink-3); margin: 3px 0 0; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; font: 500 13px var(--sans); color: var(--ink); text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; box-shadow: 0 1px 2px rgba(18,20,24,.05); white-space: nowrap; }
-  .btn:hover { background: var(--soft); }
+  .card h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
+  .card h2::after { content: ""; display: block; width: 36px; height: 4px; background: var(--brand); margin-top: 10px; }
+  .card .hint { font-size: 14px; color: var(--ink-2); margin: 10px 0 0; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); text-decoration: none; background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; padding: 8px 14px; white-space: nowrap; }
+  .btn:hover { background: var(--ink); color: #fff; }
   .btn svg { width: 14px; height: 14px; }
-  .btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--c-line); outline-offset: 2px; }
+  .btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-  .seg { display: flex; padding: 3px; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 11px; margin-top: 16px; }
-  .seg button { flex: 1; font: 500 13px var(--sans); color: var(--ink-2); background: transparent; border: 0; border-radius: 8px; padding: 7px 6px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+  .seg { display: flex; margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .seg button { flex: 1; font: 600 15px var(--sans); color: var(--ink-3); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 8px 4px 9px; cursor: pointer; }
+  .seg button + button { position: relative; }
   .seg button:hover { color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(18,20,24,.08), 0 0 0 1px var(--line); }
+  .seg button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--brand); }
 
-  .price { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
-  .price .lab { font-size: 12.5px; color: var(--ink-3); margin: 0 0 6px; }
+  .price { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .price .lab { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
   .big { display: flex; align-items: baseline; gap: 6px; }
-  .big strong { font-size: 34px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .big span { color: var(--ink-3); font-size: 14px; }
-  .chgs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 12.5px; color: var(--ink-3); }
-  .badge { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--soft); color: var(--ink-2); }
-  .badge.good { background: var(--good-soft); color: var(--good); }
-  .badge.bad { background: var(--bad-soft); color: var(--bad); }
+  .big strong { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big span { color: var(--ink-3); font-size: 15px; }
+  .chgs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 3px; font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--soft); color: var(--ink-2); }
+  .badge.good { background: var(--up-soft); color: var(--up); }
+  .badge.bad { background: var(--down-soft); color: var(--down); }
   .badge svg { width: 11px; height: 11px; }
   .spark { flex: none; width: 132px; height: 52px; }
   .spark svg { display: block; overflow: visible; }
 
-  .rows { margin: 14px 0 0; padding: 0; list-style: none; }
+  .rows { margin: 12px 0 0; padding: 0; list-style: none; }
   .rows li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-2); }
-  .rows li:first-child { padding-top: 4px; }
-  .rows .nm { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .05em; color: var(--ink-2); }
-  .rows .v { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-  .rows .v small { font-size: 14px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
+  .rows .nm { font-size: 15px; font-weight: 700; }
+  .rows .v { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .rows .v small { font-size: 15px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
   .rows .badge { width: 72px; justify-content: center; }
 
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-top: auto; padding-top: 16px; font-size: 12px; color: var(--ink-3); }
-  .foot .src b { color: var(--ink-2); font-weight: 500; }
-  .empty { color: var(--ink-3); font-size: 13px; padding: 22px 0 6px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-top: auto; padding-top: 14px; font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; }
+  .foot .src b { color: var(--ink-2); font-weight: 600; }
+  .empty { color: var(--ink-3); font-size: 14px; padding: 22px 0 6px; }
 
-  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; padding: 9px 12px; border-radius: 10px; box-shadow: 0 8px 28px rgba(18,20,24,.2); max-width: 240px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
-  #tip.on { opacity: 1; transform: none; }
-  #tip .m { color: #c9ced6; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: #222; color: #fff; font: 13px/1.45 var(--sans); padding: 8px 11px; border-radius: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.18); max-width: 240px; opacity: 0; transition: opacity .12s; }
+  #tip.on { opacity: 1; }
+  #tip .m { color: #cfcfcf; }
 
-  @media (max-width: 760px) { .content { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .content { grid-template-columns: 1fr; }
+    .card + .card { border-left: 0; border-top: 1px solid var(--line); }
+  }
   @media (max-width: 600px) {
-    .frame { border: 0; border-radius: 0; box-shadow: none; }
-    .topbar { padding: 12px 16px; }
-    .content { padding: 14px 16px 18px; gap: 12px; }
-    .card { padding: 16px; border-radius: 16px; }
-    .big strong { font-size: 30px; }
-    .spark { width: 104px; }
+    .topbar { padding: 14px 16px 12px; }
+    .card { padding: 18px 16px 16px; }
+    .card h2 { font-size: 26px; }
+    .big strong { font-size: 32px; }
+    .spark { width: 100px; }
   }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   @keyframes fadeIn { from { opacity: 0; } }
@@ -97,7 +97,7 @@
 <body>
 <div class="frame">
   <div class="topbar">
-    <h1 class="ttl"><i aria-hidden="true"></i>Cotizaciones agro</h1>
+    <h1 class="ttl"><i aria-hidden="true"></i>Cotizaciones Agro</h1>
     <span class="pill" id="meta"></span>
   </div>
 
@@ -106,7 +106,7 @@
       <div class="card-head">
         <div>
           <h2 id="t-granos">Granos</h2>
-          <p class="hint">Precios en Pizarra Rosario</p>
+          <p class="hint">Precios de los granos en Pizarra Rosario</p>
         </div>
         <a class="btn" id="ver-granos" href="granos.html#soja">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -179,6 +179,7 @@
   function fdate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function ddmm(d) { return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
   function diaCorto(s) { var d = fdate(s); return DSEM[d.getDay()] + " " + ddmm(d); }
+  function fechaL(s) { var d = fdate(s); return ddmm(d) + "/" + d.getFullYear(); }
   function peso(n) { return "$ " + Math.round(n).toLocaleString("es-AR"); }
   function pct2(n) { return n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
@@ -257,19 +258,19 @@
     var u = c[c.length - 1], p = c.length > 1 ? c[c.length - 2] : null;
     var dif = p ? u.precio - p.precio : 0, var_ = p ? dif / p.precio * 100 : 0;
     var cls = !p || dif === 0 ? "" : dif > 0 ? "good" : "bad", ar = dif > 0 ? ARR.up : dif < 0 ? ARR.down : "";
-    box.innerHTML = "<div class='price'><div><p class='lab'>" + g.nombre + " · Pizarra Rosario</p>" +
+    box.innerHTML = "<div class='price'><div><p class='lab'>Pizarra Rosario</p>" +
       "<div class='big'><strong>" + peso(u.precio) + "</strong><span>/ tn</span></div>" +
       (p ? "<div class='chgs'><span class='badge " + cls + "'>" + ar + (dif > 0 ? "+" : dif < 0 ? "−" : "") + peso(Math.abs(dif)) + "</span>" +
         "<span class='badge " + cls + "'>" + (dif > 0 ? "+" : dif < 0 ? "−" : "") + pct2(Math.abs(var_)) + "%</span><span>vs. " + diaCorto(p.fecha) + "</span></div>" : "") +
       "</div><div class='spark' id='spark'></div></div>";
-    if (c.length > 2) spark(document.getElementById("spark"), c, "#257de0");
-    document.getElementById("g-fecha").textContent = "Datos del " + diaCorto(u.fecha);
+    if (c.length > 2) spark(document.getElementById("spark"), c, "#cc2c20");
+    document.getElementById("g-fecha").textContent = "Datos del día: " + fechaL(u.fecha);
   }
 
   // ---------- ganado ----------
   var M = D.ganado;
   document.getElementById("m-fuente").textContent = M.fuente;
-  document.getElementById("m-fecha").textContent = "Datos del " + diaCorto(M.fecha);
+  document.getElementById("m-fecha").textContent = "Datos del día: " + fechaL(M.fecha);
   document.getElementById("ganado").innerHTML = M.indices.map(function (x) {
     var s = x.valor.toLocaleString("es-AR", { minimumFractionDigits: 4, maximumFractionDigits: 4 }).split(",");
     var up = x.tendencia === "sube";
@@ -279,7 +280,7 @@
 
   // ---------- meta ----------
   var fechas = [M.fecha].concat(G.lista.map(function (g) { return g.cierres.length ? g.cierres[g.cierres.length - 1].fecha : ""; })).sort();
-  document.getElementById("meta").innerHTML = "<i class='dot-live'></i>Actualizado <b>" + diaCorto(fechas[fechas.length - 1]) + "</b>";
+  document.getElementById("meta").innerHTML = "Actualizado: <b>" + diaCorto(fechas[fechas.length - 1]) + "</b>";
 
   renderGrano();
   addEventListener("scroll", hideTip, { passive: true });
