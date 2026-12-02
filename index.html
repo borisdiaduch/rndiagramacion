@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* Layout: marco tipo app → barra (período + actualización) → mapa de completados → 4 indicadores → tipos + reiterados → Millenium Web (ancho) → promedios por día y por hora. En mobile el marco se abre a todo el ancho y todo pasa a una columna. */
+  /* Layout: marco tipo app → marco anual (mapa de completados) → segundo marco: barra (período + actualización) → 4 indicadores → tipos + reiterados → Millenium Web (ancho) → promedios por día y por hora. En mobile el marco se abre a todo el ancho y todo pasa a una columna. */
   :root {
     color-scheme: light;
     --ground: #eef0f3;
@@ -54,6 +54,10 @@
   body { font-family: var(--sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
   .page { padding-block: 28px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
   .frame { max-width: 1180px; margin: 0 auto; background: var(--frame); border: 1px solid var(--line); border-radius: var(--r-frame); box-shadow: 0 1px 2px rgba(18,20,24,.04), 0 12px 40px rgba(18,20,24,.06); overflow: hidden; }
+
+  /* marco anual: el mapa no depende del selector de período, por eso va arriba en un marco propio */
+  .anual { padding: 20px 22px; }
+  .frame + .frame { margin-top: 20px; }
 
   /* barra superior */
   .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
@@ -132,6 +136,10 @@
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend b { font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .card-mix { display: flex; flex-direction: column; }
+  .card-mix #mix { flex: 1; display: flex; flex-direction: column; }
+  .card-mix .mix { flex: 1; }
+  .card-mix .mix-col .stem { flex: 1; min-height: 46px; }
   .sub-chart { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
   .sub-chart h3 { margin: 0 0 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
 
@@ -200,6 +208,8 @@
     body { background: var(--frame); }
     .page { padding: 0; }
     .frame { border: 0; border-radius: 0; box-shadow: none; }
+    .frame + .frame { margin-top: 0; border-top: 10px solid var(--ground); }
+    .anual { padding: 14px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); }
     .topbar { padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); gap: 10px; }
     .seg { display: flex; width: 100%; }
     .seg button { flex: 1; padding: 8px 0; }
@@ -242,6 +252,21 @@
 </head>
 <body>
 <div class="page">
+  <div class="frame frame-anual">
+    <div class="anual">
+      <section class="card" aria-labelledby="t-heat">
+        <div class="card-head">
+          <div>
+            <h2 id="t-heat">Pedidos completados por día</h2>
+          </div>
+          <span class="scale" id="heat-legend"></span>
+        </div>
+        <div class="heat-wrap"><div id="heat"></div></div>
+        <dl class="stats4" id="heat-stats"></dl>
+      </section>
+    </div>
+  </div>
+
   <div class="frame">
     <div class="topbar">
       <div class="seg" role="group" aria-label="Período">
@@ -253,21 +278,10 @@
     </div>
 
     <div class="content">
-      <section class="card" aria-labelledby="t-heat">
-        <div class="card-head">
-          <div>
-            <h2 id="t-heat">Pedidos completados por día</h2>
-          </div>
-          <span class="scale" id="heat-legend"></span>
-        </div>
-        <div class="heat-wrap"><div id="heat"></div></div>
-        <dl class="stats4" id="heat-stats"></dl>
-      </section>
-
       <section class="kpis" id="kpis" aria-label="Resumen del período"></section>
 
       <div class="row">
-        <section class="card" aria-labelledby="t-mix">
+        <section class="card card-mix" aria-labelledby="t-mix">
           <div class="card-head">
             <div>
               <h2 id="t-mix">Pedidos por tipo</h2>
@@ -356,6 +370,7 @@
   var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var COL = { diag: "#257de0", ajuste: "#f47230", otros: "#00b894", ink: "#22262d", muted: "#dfe2e7", hatch: "#e6e8ec", track: "#f4f5f7", orange: "#f47230", ink3: "#868c97", ink2: "#4f5561" };
   var rango = 7;
+  var BAR = 32, R_BAR = 6; // ancho máximo y redondeo comunes a todos los gráficos de barras
 
   function fdate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -588,7 +603,7 @@
     var box = document.getElementById(id); box.innerHTML = "";
     if (!items.length) { box.innerHTML = "<div class='empty'>Sin datos en el período.</div>"; return; }
     var W = Math.max(240, box.clientWidth || 300), H = o.H || 200;
-    var L = o.axis ? 34 : 0, R = 0, T = o.pills ? 30 : 8, B = 24;
+    var L = o.axis ? 34 : 0, R = 0, T = o.T !== undefined ? o.T : (o.pills ? 30 : 8), B = 24;
     var series = o.series || [{ key: "value", color: o.color || COL.ink }];
     var totales = items.map(function (it) { return series.reduce(function (s, se) { return s + (it[se.key] || 0); }, 0); });
     var maxDato = Math.max.apply(null, totales);
@@ -615,7 +630,7 @@
       }
     }
     var n = items.length, slot = pw / n;
-    var bw = Math.max(4, Math.min(o.maxBar || 34, slot - Math.max(3, slot * 0.22)));
+    var bw = Math.max(4, Math.min(o.bw || BAR, slot - Math.max(3, slot * 0.22)));
     var labelEvery = Math.ceil(n / Math.max(2, Math.floor(pw / (o.labelW || 46))));
     var g0 = el("g", { "class": "bars" }, svg);
     var pillLayer = el("g", { "pointer-events": "none" }, svg);
@@ -624,13 +639,13 @@
       var cx = L + slot * idx + slot / 2, acc = 0, tot = totales[idx];
       var g = el("g", { "class": "bar", style: "--d:" + Math.round(idx * Math.min(45, 600 / n)) + "ms" }, g0);
       var esMax = tot === maxDato && tot > 0;
-      if (o.track) el("rect", Object.assign(roundRect(cx - bw / 2, T, bw, ph, Math.min(8, bw / 2)), { fill: hatch }), g);
+      if (o.track) el("rect", Object.assign(roundRect(cx - bw / 2, T, bw, ph, Math.min(R_BAR, bw / 2)), { fill: hatch }), g);
       series.forEach(function (se, si) {
         var val = it[se.key] || 0; if (!val) return;
         var h = ph * val / maxV, yBase = T + ph - ph * acc / maxV, gp = acc > 0 ? 2 : 0;
         var isTop = series.slice(si + 1).every(function (s2) { return !(it[s2.key] || 0); });
         var fill = o.highlightMax ? (esMax ? se.color : COL.muted) : (gid ? "url(#" + gid + ")" : se.color);
-        var x0 = cx - bw / 2, x1 = cx + bw / 2, yTop = yBase - h, r = Math.min(o.track ? 8 : 4, bw / 2);
+        var x0 = cx - bw / 2, x1 = cx + bw / 2, yTop = yBase - h, r = Math.min(R_BAR, bw / 2);
         if (o.track && isTop && acc === 0) el("rect", Object.assign(roundRect(x0, yTop, bw, h, Math.min(r, h / 2)), { fill: fill, "class": "fill" }), g);
         else el("path", { d: isTop ? roundedTop(x0, x1, yTop, yBase - gp, r) : "M" + x0 + "," + (yBase - gp) + "V" + yTop + "H" + x1 + "V" + (yBase - gp) + "Z", fill: fill, "class": "fill" }, g);
         acc += val;
@@ -745,14 +760,20 @@
     });
   }
 
+  // mismo ancho de barra para todos los gráficos: se calcula con el gráfico más angosto
+  function anchoComun(n) {
+    var w = Math.min.apply(null, ["ch-tipo", "ch-reit", "ch-mw", "ch-sem"].map(function (id) { return document.getElementById(id).clientWidth || 300; }));
+    var slot = Math.max(240, w) / Math.max(1, n);
+    return Math.max(4, Math.min(BAR, slot - Math.max(3, slot * 0.22)));
+  }
   function renderCharts() {
-    var f = filtrados(), m = esMobile();
+    var f = filtrados(), m = esMobile(), bwDia = anchoComun(Math.max(7, f.length)), bwSem = bwDia;
     var porDia = f.map(function (d) { var dt = fdate(d.fecha); return { d: d, dt: dt, label: ddmm(dt) }; });
 
     document.getElementById("dia-prom").textContent = fmt1(f.length ? sum(f, "pedidos") / f.length : 0);
     barChart("ch-tipo", porDia.map(function (x) {
       return { label: x.label, diagramacion: x.d.diagramacion, ajustes: x.d.ajustes, otros: x.d.otros, tip: tipDia(x.d) };
-    }), { H: m ? 180 : 170, maxBar: 30, series: [
+    }), { H: m ? 180 : 170, bw: bwDia, integer: true, series: [
       { key: "diagramacion", color: COL.diag }, { key: "ajustes", color: COL.ajuste }, { key: "otros", color: COL.otros }
     ], aria: "Pedidos por tipo y día" });
 
@@ -761,7 +782,7 @@
     document.getElementById("reit-casos").textContent = "· " + Rc + (Rc === 1 ? " caso" : " casos");
     barChart("ch-reit", porDia.map(function (x) {
       return { label: x.label, value: x.d.ajustes_extra, tip: "<b>" + nombreDia(x.dt) + "</b><br><span class='m'>" + x.d.ajustes_extra + " ajustes extra</span><br>" + x.d.reiterados_casos + " casos de reiterados" };
-    }), { H: m ? 200 : 232, track: true, inside: true, maxBar: 30, color: COL.ajuste, integer: true, axis: false,
+    }), { H: m ? 200 : 232, T: 30, track: true, inside: true, bw: bwDia, color: COL.ajuste, integer: true, axis: false,
           aria: "Ajustes extra por día" });
 
     var Pt = sum(f, "pedidos"), Dg = sum(f, "diagramacion");
@@ -771,7 +792,7 @@
     barChart("ch-mw", porDia.map(function (x) {
       var p = pct(x.d.diagramacion, x.d.pedidos);
       return { label: x.label, value: p, tip: "<b>" + nombreDia(x.dt) + "</b><br><span class='m'>" + p + "% diagramación</span><br>" + x.d.diagramacion + " de " + x.d.pedidos + " pedidos" };
-    }), { H: m ? 200 : 232, color: COL.diag, axis: true, track: true, pills: true, maxBar: 46, unit: "%", max: Math.min(100, niceMax(maxPct * 1.1)),
+    }), { H: m ? 200 : 232, T: 30, color: COL.diag, axis: false, track: true, pills: true, bw: bwDia, unit: "%", max: Math.min(100, niceMax(maxPct * 1.1)),
           valueFmt: function (v) { return v + "%"; },
           aria: "Porcentaje diario de pedidos de diagramación" });
 
@@ -780,7 +801,7 @@
     barChart("ch-sem", orden.map(function (w) {
       var a = acc[w], v = a ? Math.round(a.s / a.n * 10) / 10 : 0;
       return { label: DSEM[w], value: v, tip: "<b>" + DSEM_L[w] + "</b><br>" + (a ? "<span class='m'>" + fmt1(v) + " pedidos promedio</span><br>" + a.n + (a.n === 1 ? " día" : " días") + " con datos" : "Sin datos") };
-    }), { H: m ? 190 : 210, track: true, inside: true, highlightMax: true, color: COL.ink, maxBar: 40, valueFmt: function (v) { return fmt1(v); }, labelW: 30, aria: "Promedio de pedidos por día de la semana" });
+    }), { H: m ? 190 : 210, track: true, inside: true, highlightMax: true, color: COL.ink, bw: bwSem, valueFmt: function (v) { return fmt1(v); }, labelW: 30, aria: "Promedio de pedidos por día de la semana" });
 
     renderCurva(f, m);
   }
@@ -792,7 +813,7 @@
       rango = +b.getAttribute("data-rango");
       document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       renderAll();
-      armarAnim(".kpis .card, .content > .row .card, .content > section.card:not(:first-child)");
+      armarAnim(".content .card");
     });
   });
 
@@ -803,7 +824,7 @@
     });
   }, { threshold: 0.2 }) : null;
   function armarAnim(sel) {
-    document.querySelectorAll(sel || ".content .card").forEach(function (c) {
+    document.querySelectorAll(sel || ".frame .card").forEach(function (c) {
       c.classList.remove("anim-on");
       if (io) io.observe(c); else c.classList.add("anim-on");
     });
@@ -815,7 +836,7 @@
   var rt, lastW = window.innerWidth;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; document.querySelectorAll(".content .card").forEach(function (c) { c.classList.remove("anim-on"); if (io) io.unobserve(c); }); renderHeat(); renderCharts(); }, 120);
+    rt = setTimeout(function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; document.querySelectorAll(".frame .card").forEach(function (c) { c.classList.remove("anim-on"); if (io) io.unobserve(c); }); renderHeat(); renderCharts(); armarAnim(); }, 120);
   });
 })();
 </script>
