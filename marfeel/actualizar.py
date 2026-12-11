@@ -10,7 +10,7 @@ Uso:
   python3 actualizar.py --sin-abrir
 
 La API de Marfeel permite 1 consulta por minuto para toda la cuenta, así que
-la actualización completa tarda unos 4 minutos. La clave queda en config.json,
+la actualización completa tarda unos 5 minutos. La clave queda en config.json,
 en esta computadora; el tablero (index.html) no la guarda.
 """
 import datetime as dt
@@ -152,6 +152,12 @@ def descargar(cfg):
     r_med = filas(resp_med, [M])
     # el "total" de cada métrica es el del período entero (usuarios sin duplicar)
     totales = {b["metric"]: b.get("total") for b in resp_med}
+    # origen del tráfico de cada nota (una sola consulta: hasta 500 pares nota/canal, de mayor a menor)
+    r_nm = filas(consultar(token, "origen por nota", cuerpo(["url", M], [PV], desde, hoy, PV)), ["url", M])
+    origen_nota = {}
+    for f in r_nm:
+        if f.get("url"):
+            origen_nota.setdefault(f["url"], []).append({"medio": f.get(M), "pv": f.get(PV, 0)})
 
     serie_pv = r_tot[0].get("serie_" + PV, {}) if r_tot else {}
     serie_uu = r_tot[0].get("serie_" + UU, {}) if r_tot else {}
@@ -164,7 +170,8 @@ def descargar(cfg):
                  for f in sorted(serie_pv)],
         "notas": [{"url": f.get("url"), "titulo": f.get("title"), "autor": f.get(A),
                    "seccion": f.get(S), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0),
-                   "serie": f.get("serie_" + PV, {})} for f in r_notas],
+                   "serie": f.get("serie_" + PV, {}),
+                   "origen": origen_nota.get(f.get("url"))} for f in r_notas],
         "autores": [{"autor": f.get(A), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0),
                      "notas_nuevas": f.get(NA, 0), "serie": f.get("serie_" + PV, {})} for f in r_aut],
         "origen": [{"medio": f.get(M), "pv": f.get(PV, 0), "usuarios": f.get(UU, 0)} for f in r_med],
@@ -197,6 +204,11 @@ def demo(n=30):
     notas.append({"url": "https://example.com/", "titulo": "Portada (ejemplo)", "autor": None,
                   "seccion": None, "pv": 90000, "usuarios": 40000,
                   "serie": {f: 3000 for f in fechas[-n:]}})
+    for x in notas:
+        pesos = [("search", rnd.uniform(.1, .6)), ("social", rnd.uniform(.05, .6)), ("direct", rnd.uniform(.05, .3)),
+                 ("internal", rnd.uniform(.03, .2)), ("referral", rnd.uniform(0, .08))]
+        t = sum(w for _, w in pesos)
+        x["origen"] = [{"medio": m, "pv": int(x["pv"] * w / t)} for m, w in pesos]
     notas.sort(key=lambda x: -x["pv"])
     dias = []
     for f in fechas:

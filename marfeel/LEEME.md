@@ -7,7 +7,7 @@ https://borisdiaduch.github.io/rndiagramacion/marfeel/ y no aparece en buscadore
 ## Cómo se actualiza
 
 GitHub Actions (`.github/workflows/marfeel.yml`) corre cada hora entre las 7 y las 23,
-baja los datos de Marfeel (unos 4 minutos: la API permite 1 consulta por minuto para toda
+baja los datos de Marfeel (unos 5 minutos: la API permite 1 consulta por minuto para toda
 la cuenta) y sube `marfeel/index.html` a main. También se puede correr a mano desde la pestaña
 Actions → «Tablero Marfeel» → «Run workflow».
 
