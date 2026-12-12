@@ -93,7 +93,7 @@
 
   /* mapa de completados */
   .heat-wrap { margin-top: 16px; }
-  #heat svg { display: block; max-width: 100%; height: auto; }
+  #heat svg { display: block; max-width: 100%; height: auto; overflow: visible; }
   .heat-cell { transition: stroke .1s; }
   .heat-cell:hover, .heat-cell:focus { stroke: var(--ink); stroke-width: 1.5; outline: none; }
   .scale { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-3); }
@@ -475,7 +475,7 @@
     var lunesFin = addDays(finRef, -((finRef.getDay() + 6) % 7));
     var ini = addDays(lunesFin, -(semanas - 1) * 7);
 
-    var W = left + semanas * step - gap, H = top + 7 * step - gap;
+    var pad = 2, W = left + semanas * step - gap + pad, H = top + 7 * step - gap + pad;
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Mapa de pedidos completados por día, " + semanas + " semanas" }, box);
     ["lun", "", "mié", "", "vie", "", ""].forEach(function (t, i) {
       if (!t) return;
