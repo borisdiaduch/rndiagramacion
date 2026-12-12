@@ -53,7 +53,7 @@ def main():
         validar(d)
     datos["dias"].sort(key=lambda d: d["fecha"])
     from zoneinfo import ZoneInfo
-    datos["actualizado"] = datetime.datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date().isoformat()
+    datos["actualizado"] = datetime.datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).strftime("%Y-%m-%d %H:%M")
 
     lineas = ",\n    ".join(json.dumps(d, ensure_ascii=False) for d in datos["dias"])
     texto = '{\n  "actualizado": "%s",\n  "dias": [\n    %s\n  ]\n}\n' % (datos["actualizado"], lineas)

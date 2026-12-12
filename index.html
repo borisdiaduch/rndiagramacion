@@ -72,6 +72,9 @@
   .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
   .pill b { color: var(--ink); font-weight: 600; }
   .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--heat-3); box-shadow: 0 0 0 3px var(--heat-1); }
+  .dot-live { animation: latido 1.6s ease-out infinite; }
+  @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(51,162,86,.55); opacity: 1; } 50% { opacity: .55; } 70% { box-shadow: 0 0 0 7px rgba(51,162,86,0); } 100% { box-shadow: 0 0 0 0 rgba(51,162,86,0); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dot-live { animation: none; box-shadow: 0 0 0 3px #c4e8cd; } }
 
   .content { padding: 20px 22px 24px; display: grid; gap: 14px; }
   .row { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -341,7 +344,7 @@
 
 <script id="datos" type="application/json">
 {
-  "actualizado": "2026-12-12",
+  "actualizado": "2026-12-12 07:33",
   "dias": [
     {"fecha": "2026-11-18", "pedidos": 34, "diagramacion": 8, "ajustes": 23, "otros": 3, "completados": 34, "sin_azul": 2, "abiertos": 0, "reiterados_casos": 4, "ajustes_extra": 4, "franja_pico": 15, "franja_pico_n": 8, "por_hora": {"10": 1, "11": 2, "13": 4, "14": 6, "15": 8, "16": 2, "17": 6, "18": 1, "19": 2, "20": 1, "21": 1}},
     {"fecha": "2026-11-19", "pedidos": 55, "diagramacion": 11, "ajustes": 43, "otros": 1, "completados": 53, "sin_azul": 3, "abiertos": 2, "reiterados_casos": 5, "ajustes_extra": 5, "franja_pico": 14, "franja_pico_n": 18, "por_hora": {"10": 3, "11": 3, "12": 3, "13": 2, "14": 18, "15": 10, "16": 9, "18": 7}},
@@ -440,8 +443,9 @@
   function renderMeta() {
     var m = document.getElementById("meta");
     if (!DIAS.length) { m.innerHTML = "<span class='pill'>Sin datos todavía</span>"; return; }
-    var a = fdate(DATOS.actualizado || DIAS[DIAS.length - 1].fecha);
-    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + "</b></span>" +
+    var act = String(DATOS.actualizado || DIAS[DIAS.length - 1].fecha).split(" "), a = fdate(act[0]);
+    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (act[1] ? " " + act[1] : "") + "</b></span>" +
+      "<span class='pill'>Fuente: Slack #diagramación</span>" +
       "<span class='pill'>Desde " + ddmm(fdate(DIAS[0].fecha)) + " · " + DIAS.length + " días</span>";
   }
 
