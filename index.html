@@ -444,9 +444,7 @@
     var m = document.getElementById("meta");
     if (!DIAS.length) { m.innerHTML = "<span class='pill'>Sin datos todavía</span>"; return; }
     var act = String(DATOS.actualizado || DIAS[DIAS.length - 1].fecha).split(" "), a = fdate(act[0]);
-    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (act[1] ? " " + act[1] : "") + "</b></span>" +
-      "<span class='pill'>Fuente: Slack #diagramación</span>" +
-      "<span class='pill'>Desde " + ddmm(fdate(DIAS[0].fecha)) + " · " + DIAS.length + " días</span>";
+    m.innerHTML = "<span class='pill'><i class='dot-live'></i>Actualizado <b>" + DSEM[a.getDay()] + " " + ddmm(a) + (act[1] ? " " + act[1] : "") + "</b></span>";
   }
 
   // ---------- mapa de completados ----------
