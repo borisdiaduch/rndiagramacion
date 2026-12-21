@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* Layout: marco tipo app → marco anual (mapa de completados) → segundo marco: barra (período + actualización) → 4 indicadores → tipos + reiterados → Millenium Web (ancho) → promedios por día y por hora. En mobile el marco se abre a todo el ancho y todo pasa a una columna. */
+  /* Layout: cabecera sobre el fondo (actualización + cerrar sesión) → marco anual (mapa de completados) → segundo marco: barra (período) → 4 indicadores → tipos + reiterados → Millenium Web (ancho) → promedios por día y por hora. En mobile el marco se abre a todo el ancho y todo pasa a una columna. */
   :root {
     color-scheme: light;
     --ground: #eef0f3;
@@ -69,6 +69,9 @@
   .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(18,20,24,.08), 0 0 0 1px var(--line); }
   .seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--c-diag); outline-offset: 2px; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
+  /* cabecera sobre el fondo, como en el tablero Marfeel: «Actualizado» a la izquierda y «Cerrar sesión» a la derecha */
+  .cabecera { max-width: 1180px; margin: 0 auto 14px; }
+  .cabecera .meta { justify-content: space-between; width: 100%; }
   .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
   .pill b { color: var(--ink); font-weight: 600; }
   /* acceso con usuario y contraseña (mismo esquema que el tablero Marfeel) */
@@ -235,6 +238,7 @@
     .seg { display: flex; width: 100%; }
     .seg button { flex: 1; padding: 8px 0; }
     .meta { width: 100%; justify-content: space-between; }
+    .cabecera { margin: 0; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); padding-top: max(12px, env(safe-area-inset-top, 0px)); background: var(--frame); border-bottom: 1px solid var(--line); }
     .content { padding: 14px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
     .card { padding: 16px; border-radius: 16px; }
     .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -285,6 +289,7 @@
   </form>
 </div>
 <div class="page" hidden>
+  <div class="cabecera"><div class="meta" id="meta"></div></div>
   <div class="frame frame-anual">
     <div class="anual">
       <section class="card" aria-labelledby="t-heat">
@@ -307,7 +312,6 @@
         <button type="button" id="r30" data-rango="30">1 mes</button>
         <button type="button" id="r0" data-rango="0">Total</button>
       </div>
-      <div class="meta" id="meta"></div>
     </div>
 
     <div class="content">
