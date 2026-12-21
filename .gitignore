@@ -1,0 +1,5 @@
+# Los recuentos nunca se guardan en claro en este repo (ver LEEME.md)
+data.json
+previo/
+salida/
+__pycache__/

@@ -1,0 +1,64 @@
+name: Tablero Diagramación
+
+# Arma el historial CIFRADO del tablero y lo publica en la rama «diagramacion-datos»
+# (un solo commit que se reemplaza en cada corrida). En main no hay recuentos: la página baja
+# datos.json de esa rama y lo descifra en el navegador con usuario y contraseña.
+#
+# Corre solo a mano (Actions → «Tablero Diagramación» → «Run workflow») o por la API, desde la tarea
+# programada de Claude, que manda el día ya sellado con la clave pública (actualizar.py --sellar).
+# Secretos: DIAG_USUARIOS y DIAG_CLAVE_PRIVADA. Si falta alguno, falla y no publica nada.
+on:
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: "Día (o historial a importar) cifrado: la línea que imprime «actualizar.py --sellar». Vacío: solo vuelve a cifrar, por ejemplo al cambiar usuarios."
+        type: string
+        default: ""
+      historial_nuevo:
+        description: "Solo la primera vez: crear un historial vacío (y publicar la clave pública) si todavía no hay ninguno."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tablero-diagramacion
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: America/Argentina/Buenos_Aires
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography==50.0.1 pynacl==1.6.2
+      - name: Traer el historial cifrado
+        run: |
+          mkdir -p previo
+          rc=0; git ls-remote --exit-code --heads origin diagramacion-datos >/dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch -q --depth=1 origin diagramacion-datos
+            git show FETCH_HEAD:datos.json > previo/datos.json
+            echo "Historial cifrado traído."
+          elif [ "$rc" = 2 ]; then
+            echo "Todavía no existe la rama diagramacion-datos."
+          else
+            echo "::error::No se pudo consultar la rama diagramacion-datos."; exit 1
+          fi
+      - name: Armar los datos cifrados
+        env:
+          DIAG_USUARIOS: ${{ secrets.DIAG_USUARIOS }}
+          DIAG_CLAVE_PRIVADA: ${{ secrets.DIAG_CLAVE_PRIVADA }}
+          DIA: ${{ inputs.dia }}
+          HISTORIAL_NUEVO: ${{ inputs.historial_nuevo }}
+        run: python actualizar.py --publicar --previo previo/datos.json --salida salida
+      - name: Publicar en la rama de datos
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash publicar-datos.sh salida
